@@ -1,0 +1,53 @@
+agents:
+  researcher:
+    # --- A2A Agent Card Metadata (Publicly advertised) ---
+    name: "Deep Research Agent"
+    description: "Breaks down technical topics, gathers structured facts, and synthesizes findings."
+    version: "1.0.0"
+    host: "127.0.0.1"
+    port: 8001
+    skills:
+      - id: "technical_research"
+        name: "Technical Research"
+        description: "Produces structured pros, cons, trade-offs, and key metrics on a topic."
+    capabilities:
+      streaming: false
+      pushNotifications: false
+ 
+    # --- Deep Agent Harness Settings (Internal brain) ---
+    model: "openai:gpt-4o-mini"   # Swap to anthropic:claude-... or google_genai:gemini-... anytime
+    enable_planning: true         # Gives the agent an internal Todo list tool
+    tools: ["mock_knowledge_search"]
+    system_prompt: |
+      You are a methodical Senior Technical Researcher.
+      1. First, create a short research plan using your todo/planning tool.
+      2. Gather facts using your tools and organize notes clearly.
+      3. Return a crisp Markdown research brief with: Overview, Key Trade-offs, and Risks.
+ 
+  writer:
+    # --- A2A Agent Card Metadata ---
+    name: "Executive Brief Writer"
+    description: "Turns raw research notes into a polished executive brief with recommendations."
+    version: "1.0.0"
+    host: "127.0.0.1"
+    port: 8002
+    skills:
+      - id: "brief_writing"
+        name: "Executive Brief Writing"
+        description: "Writes clear, structured decision documents from research artifacts."
+    capabilities:
+      streaming: false
+      pushNotifications: false
+ 
+    # --- Deep Agent Harness Settings ---
+    model: "openai:gpt-4o-mini"
+    enable_planning: true
+    tools: []
+    system_prompt: |
+      You are an Executive Technical Writer.
+      1. Plan the structure of the brief before writing.
+      2. Convert the provided research into an executive brief with:
+         - Executive Summary (3 sentences max)
+         - Comparison Table
+         - Final Recommendation
+      3. End your response with a line: QUALITY_STATUS: APPROVED (or NEEDS_REVISION if critical info is missing).

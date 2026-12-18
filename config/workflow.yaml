@@ -1,0 +1,28 @@
+workflow:
+  name: "research_and_brief_pipeline"
+  entry_point: "research"
+  max_revisions: 1
+ 
+  nodes:
+    - id: "research"
+      agent_ref: "researcher"            # Maps to agents.yaml -> researcher
+      input_field: "topic"               # Which LangGraph state field to send over A2A
+      output_field: "research_notes"     # Where to save the A2A artifact in state
+ 
+    - id: "write_brief"
+      agent_ref: "writer"                # Maps to agents.yaml -> writer
+      input_field: "research_notes"
+      output_field: "final_brief"
+ 
+  edges:
+    - from: "research"
+      to: "write_brief"
+ 
+  # Conditional edge after write_brief: loop back to research if revision is requested
+  conditional_routing:
+    from: "write_brief"
+    check_field: "final_brief"
+    retry_keyword: "NEEDS_REVISION"
+    on_retry: "research"
+    on_pass: "END"
+ 
