@@ -57,33 +57,37 @@ def build_graph_from_config(
     builder = StateGraph(WorkflowState)
     for node_cfg in workflow_cfg["nodes"]:
         builder.add_node(node_cfg["id"], make_a2a_node(node_cfg))
-        builder.set_entry_point(workflow_cfg["entry_point"])
-        for edge in workflow_cfg.get("edges", []):
-            builder.add_edge(edge["from"], edge["to"])
 
-        # Conditional revision loop for YAML
-        routing = workflow_cfg.get("conditional_routing")
-        if routing:
-            max_revisions = workflow_cfg.get("max_revisions", 1)
+    print("Registered nodes:", list(builder.nodes.keys()))
+    builder.set_entry_point(workflow_cfg["entry_point"])
+    for edge in workflow_cfg.get("edges", []):
+        builder.add_edge(edge["from"], edge["to"])
 
-            def decide_next(state: WorkflowState) -> str:
-                output_text = state.get(routing["check_field"], "")
-                revisions = state.get("revision_count", 0)
-                if routing["retry_keyword"] in output_text and revisions < max_revisions:
-                    print("[LangGraph Router] Revision requested -> Looping back!")
-                    return "retry" 
-                return "pass"
+    # Conditional revision loop for YAML
+    routing = workflow_cfg.get("conditional_routing")
+    if routing:
+        max_revisions = workflow_cfg.get("max_revisions", 1)
 
-            builder.add_conditional_edges(
-                routing["from"],
-                decide_next,
-                {
-                    "retry": routing["retry_to"],
-                    "pass": END if routing["on_pass"] == "END" else routing["on_pass"],
-                },
-            )
+        def decide_next(state: WorkflowState) -> str:
+            output_text = state.get(routing["check_field"], "")
+            revisions = state.get("revision_count", 0)
+            if routing["retry_keyword"] in output_text and revisions < max_revisions:
+                print("[LangGraph Router] Revision requested -> Looping back!")
+                return "retry" 
+            return "pass"
 
-        return builder.compile()
+        builder.add_conditional_edges(
+            routing["from"],
+            decide_next,
+            {
+                "retry": routing["on_retry"],
+                "pass": END if routing["on_pass"] == "END" else routing["on_pass"],
+            },
+        )
+
+    print("Configured edges:", workflow_cfg.get("edges", []))
+    print("Conditional routing:", routing)
+    return builder.compile()
 
 if __name__ == "__main__":
     graph = build_graph_from_config()

@@ -69,7 +69,7 @@ def create_a2a_app(agent_id: str, config_path: str = "config/agents.yaml"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--agent", required = True, help = "Agent key from config/agents.yaml")
-    args = parser.parse_tags()
+    args = parser.parse_args()
     app, host, port = create_a2a_app(args.agent)
     print(f"Starting A2A Agent '{args.agent}' at http://{host}:{port}")
     uvicorn.run(app, host=host, port=port)
