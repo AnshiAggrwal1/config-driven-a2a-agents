@@ -15,8 +15,7 @@ agents:
       pushNotifications: false
  
     # --- Deep Agent Harness Settings (Internal brain) ---
-    model: "openai:gpt-4o-mini"   # Swap to anthropic:claude-... or google_genai:gemini-... anytime
-    enable_planning: true         # Gives the agent an internal Todo list tool
+    enable_planning: true         
     tools: ["mock_knowledge_search"]
     system_prompt: |
       You are a methodical Senior Technical Researcher.
@@ -40,7 +39,6 @@ agents:
       pushNotifications: false
  
     # --- Deep Agent Harness Settings ---
-    model: "openai:gpt-4o-mini"
     enable_planning: true
     tools: []
     system_prompt: |
