@@ -92,27 +92,19 @@ def build_graph_from_config(
 if __name__ == "__main__":
     graph = build_graph_from_config()
 
-    user_topic = "Compare Microservices vs Modular Monolith for a 15-person fintech engineering team"
+    user_topic = input("Enter the question you want to ask: ")
     print(f"\nRunning POC for topic: {user_topic}")
 
     final_state = graph.invoke({"topic": user_topic, "revision_count": 0, "audit_log": []})
 
+    print("\n================ RESEARCH NOTES ================\n")
+    print(final_state.get("research_notes", "No research output found"))
+
     print("\n================ FINAL EXECUTIVE BRIEF ================\n")
+    print(final_state.get("final_brief", "No brief generated"))
 
     print("\n================ A2A AUDIT LOG ================\n")
     for entry in final_state["audit_log"]:
         print(f"- {entry}")
 
-
-
-
-
-
-
-
-
-
-
-
-
-     
+    
