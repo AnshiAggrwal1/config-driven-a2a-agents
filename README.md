@@ -28,7 +28,6 @@ Expected key files (the exact repository may contain additional files):
 ├── .env.example          # Safe template for environment variables
 ├── .gitignore
 ├── requirements.txt      # Dependencies, if used by this repository
-├── pyproject.toml        # uv/project dependencies, if present
 ├── config/
 │   ├── agents.yaml       # Agent names, endpoints and metadata
 │   └── workflow.yaml     # Workflow nodes, routing and field mappings
