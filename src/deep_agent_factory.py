@@ -1,5 +1,10 @@
 from langchain_core.tools import tool
 from deepagents import create_deep_agent
+from langchain_openai import ChatOpenAI, AzureChatOpenAI
+from dotenv import load_dotenv
+
+load_dotenv()
+import os
 
 @tool
 def mock_knowledge_search(query:str) -> str:
@@ -24,8 +29,14 @@ def build_deep_agent_from_config(agent_cfg: dict):
         if name in TOOL_REGISTRY
     ]
 
+    llm = ChatOpenAI(
+        model="forgex-gpt4.1",
+        api_key=os.getenv("API_KEY"),
+        base_url=os.getenv("BASE_URL"),
+    )
+
     agent = create_deep_agent(
-        model = agent_cfg["model"],
+        model = llm,
         tools = selected_tools,
         system_prompt = agent_cfg["system_prompt"]
     )
